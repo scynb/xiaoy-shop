@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFE7F1">
 <title>小y网络 · 卡片小铺</title>
+<link rel="preload" as="image" href="assets/bunny.webp">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
 <style>
 /* ===================== 基础 ===================== */
@@ -655,7 +656,7 @@ footer b{color:#C77D9C}
         </svg>
         官方验货
       </div>
-      <img class="mascot" src="assets/bunny.png" alt="小y网络吉祥物">
+      <img class="mascot" src="assets/bunny.webp" width="420" height="420" alt="小y网络吉祥物" fetchpriority="high" decoding="async">
       <div class="hero-body">
         <h1 class="hero-title">小y网络<br><span>卡片小铺</span></h1>
         <p class="hero-sub">iOS · 安卓 · iPad 全平台定制</p>
@@ -770,9 +771,9 @@ function zoomImage(src, tip){
 
 /* ---------- 商品数据 ---------- */
 const PRODUCTS = [
-  { id:'p1', name:'iOS 设备',   desc:'质保 1 年 · 秒出 · 无限补', price:19.9, mark:'iOS',  img:'assets/poster.png', tag:'秒出', cls:'p1' },
-  { id:'p2', name:'安卓设备',   desc:'质保 1 年 · 秒出 · 无限补', price:19.9, mark:'安卓', img:'assets/poster.png', tag:'秒出', cls:'p2' },
-  { id:'p3', name:'iPad 设备',  desc:'质保 1 年 · 秒出 · 无限补', price:19.9, mark:'iPad', img:'assets/poster.png', tag:'秒出', cls:'p3' },
+  { id:'p1', name:'iOS 设备',   desc:'质保 1 年 · 秒出 · 无限补', price:19.9, mark:'iOS',  img:'assets/poster.webp', tag:'秒出', cls:'p1' },
+  { id:'p2', name:'安卓设备',   desc:'质保 1 年 · 秒出 · 无限补', price:19.9, mark:'安卓', img:'assets/poster.webp', tag:'秒出', cls:'p2' },
+  { id:'p3', name:'iPad 设备',  desc:'质保 1 年 · 秒出 · 无限补', price:19.9, mark:'iPad', img:'assets/poster.webp', tag:'秒出', cls:'p3' },
   { id:'p4', name:'远程一对一指导', desc:'如有不懂可联系客服远程一对一指导安装', price:0, mark:'1v1', tag:'免费', cls:'p4' }
 ];
 const PAYS = [
@@ -780,14 +781,14 @@ const PAYS = [
   { k:'ali', name:'支付宝',  cls:'ali', icon:'支' }
 ];
 const ALI_PAY = 'https://qr.alipay.com/45t10877pjmfyivwv6y1i65';
-const WX_QR = 'assets/wx-pay.png';
+const WX_QR = 'assets/wx-pay.webp';
 
 /* ---------- 渲染商品卡 ---------- */
 function renderCards(){
   $('#grid').innerHTML = PRODUCTS.map(p => `
     <article class="card ${p.cls}" data-id="${p.id}" tabindex="0" role="button" aria-label="${p.name}">
       <span class="tag">${p.tag}</span>
-      <div class="thumb${p.img ? ' hasimg' : ''}">${p.img ? `<img src="${p.img}" alt="${p.name}">` : `<em class="mark">${p.mark}</em>`}</div>
+      <div class="thumb${p.img ? ' hasimg' : ''}">${p.img ? `<img src="${p.img}" width="520" height="270" alt="${p.name}" loading="lazy" decoding="async">` : `<em class="mark">${p.mark}</em>`}</div>
       <h3>${p.name}</h3>
       <p>${p.desc}</p>
       <div class="foot">
@@ -940,7 +941,7 @@ function sheetBuy(p){
   state = { mode:'buy', product:p, pay:'wx' };
   body.innerHTML = `
     <div class="sheet-prod">
-      <div class="th${p.img ? ' hasimg' : ''}">${p.img ? `<img src="${p.img}" alt="${p.name}">` : `<em class="mark">${p.mark}</em>`}</div>
+      <div class="th${p.img ? ' hasimg' : ''}">${p.img ? `<img src="${p.img}" width="520" height="270" alt="${p.name}" loading="lazy" decoding="async">` : `<em class="mark">${p.mark}</em>`}</div>
       <div>
         <h4>${p.name}</h4>
         <p>${p.desc}</p>
@@ -1001,7 +1002,7 @@ function sheetFree(p){
   state = { mode:'free', product:p, pay:'wx' };
   body.innerHTML = `
     <div class="sheet-prod">
-      <div class="th${p.img ? ' hasimg' : ''}">${p.img ? `<img src="${p.img}" alt="${p.name}">` : `<em class="mark">${p.mark}</em>`}</div>
+      <div class="th${p.img ? ' hasimg' : ''}">${p.img ? `<img src="${p.img}" width="520" height="270" alt="${p.name}" loading="lazy" decoding="async">` : `<em class="mark">${p.mark}</em>`}</div>
       <div>
         <h4>${p.name}</h4>
         <p>${p.desc}</p>
@@ -1099,7 +1100,7 @@ function renderQr(rec){
     <div class="qr-panel">
       <h3 class="qr-title">微信扫码付款</h3>
       <p class="qr-sub">长按二维码保存，微信「扫一扫 → 相册」识别</p>
-      <div class="qr-card" id="qrCard"><img src="${WX_QR}" alt="微信收款码"></div>
+      <div class="qr-card" id="qrCard"><img src="${WX_QR}" width="560" height="662" alt="微信收款码" decoding="async"></div>
       <div class="qr-amount">应付 <b>¥${amt}</b> · ${p.name}</div>
       <div class="order-no"><span>${rec.orderNo}</span><button class="copy" id="copyBtn">复制</button></div>
       <button class="btn-main" id="paidDone">我已付款 · 联系客服</button>
@@ -1329,18 +1330,18 @@ function sheetKefu(orderNo){
   state.mode = 'kefu';
   body.innerHTML = `
     <div class="kefu">
-      <img class="kcat" src="assets/cat.png" alt="客服小猫">
+      <img class="kcat" src="assets/cat.webp" width="300" height="300" alt="客服小猫" loading="lazy" decoding="async">
       <h3>客服小y在线中</h3>
       <p>工作日 10:00–24:00 · 通常 1 分钟内回复</p>
       ${orderNo ? `<div class="order-no" style="margin:6px 0 10px"><span>${orderNo}</span></div>` : ''}
-      <div class="qr-mini" id="kefuQr"><img src="assets/group-qr.png" alt="客服群二维码"></div>
+      <div class="qr-mini" id="kefuQr"><img src="assets/group-qr.webp" width="545" height="620" alt="客服群二维码" loading="lazy" decoding="async"></div>
       <div class="qr-mini-tip">点二维码可放大 · 长按保存后微信扫描进群</div>
       <div class="kefu-row" style="margin-top:14px">
         <div><b>进群后发订单号</b><span>客服按顺序发卡，急单群里喊一声</span></div>
       </div>
       <div class="tiny-note">客服不会索要你的支付密码、验证码<br>只认订单号，别把钱转给任何人</div>
     </div>`;
-  $('#kefuQr').onclick = () => zoomImage('assets/group-qr.png', '客服群二维码');
+  $('#kefuQr').onclick = () => zoomImage('assets/group-qr.webp', '客服群二维码');
   openSheet(false);
 }
 
