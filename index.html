@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFE7F1">
+<title>小y网络 · 卡片小铺</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+/* ===================== 基础 ===================== */
+:root{
+  --pink:#FF5C9E;
+  --deep:#E4286F;
+  --rose:#FFB3CF;
+  --rose-l:#FFE1EE;
+  --cream:#FFF7FB;
+  --ink:#5C3547;
+  --ink2:#9A7285;
+  --blue:#4A9BFF;
+  --shadow:0 14px 34px rgba(226,86,140,.18);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(120% 60% at 10% 0%,#FFE9F3 0%,rgba(255,233,243,0) 60%),
+    radial-gradient(100% 55% at 95% 12%,#EFE7FF 0%,rgba(239,231,255,0) 62%),
+    radial-gradient(90% 50% at 50% 100%,#FFDCEA 0%,rgba(255,220,234,0) 70%),
+    linear-gradient(180deg,#FFF9FC 0%,#FFF1F7 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body.lock{overflow:hidden}
+em{font-style:normal}
+
+/* 背景飘落花瓣（动效库 12-petal-fall 花瓣分层飘落 · 简化常驻版） */
+#petals{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.85}
+
+.page{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:0 16px 44px}
+
+/* ===================== 入场：花瓣绽放（30-loading-petals） ===================== */
+#splash{
+  position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(60% 50% at 50% 50%,#FFF3F9 0%,#FFE6F1 100%);
+  transition:opacity .55s ease;
+}
+#splash.hide{opacity:0;pointer-events:none}
+.bloom{position:relative;width:150px;height:150px}
+.petal{
+  position:absolute;left:50%;top:50%;width:44px;height:62px;margin:-31px -22px;
+  background:linear-gradient(180deg,#FFD5E6 0%,#FF7FB4 62%,#FF4E93 100%);
+  border-radius:60% 60% 50% 50%/70% 70% 40% 40%;
+  transform-origin:50% 100%;
+  opacity:0;box-shadow:0 6px 14px rgba(255,86,150,.18);
+  animation:bloomOut 1.05s var(--spring) forwards;
+}
+@keyframes bloomOut{
+  0%{opacity:0;transform:rotate(var(--r)) translateY(0) scale(.2)}
+  60%{opacity:1;transform:rotate(var(--r)) translateY(-56px) scale(1.08)}
+  100%{opacity:.94;transform:rotate(var(--r)) translateY(-46px) scale(1)}
+}
+.bloom-core{
+  position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;
+  background:radial-gradient(circle at 35% 30%,#FFF 0%,#FFD9E8 40%,#FF9CC4 100%);
+  border-radius:50%;box-shadow:0 0 22px rgba(255,120,170,.65);
+  animation:corePop .9s var(--spring) .18s both;
+}
+@keyframes corePop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.splash-tip{
+  position:absolute;bottom:16%;left:0;right:0;text-align:center;font-family:"ZCOOL KuaiLe",sans-serif;
+  color:#D8477F;font-size:15px;letter-spacing:2px;opacity:.85;
+  animation:tipIn .7s ease .35s both;
+}
+@keyframes tipIn{0%{opacity:0;transform:translateY(8px)}100%{opacity:.85;transform:none}}
+
+/* ===================== 顶栏 ===================== */
+.topbar{
+  position:sticky;top:0;z-index:30;padding:12px 0 10px;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  background:linear-gradient(180deg,rgba(255,247,252,.95),rgba(255,247,252,.62));
+  border-bottom:1px solid rgba(255,180,212,.35);
+}
+.brand-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{
+  font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;
+  font-size:23px;letter-spacing:1px;color:#4E2B3B;
+  display:flex;align-items:baseline;line-height:1;
+  text-shadow:0 2px 0 #fff;
+}
+.brand em{
+  display:inline-block;color:#fff;background:linear-gradient(180deg,#FF7FB2,#FF3D86);
+  width:24px;height:24px;line-height:24px;text-align:center;border-radius:8px;font-size:17px;
+  margin:0 1px;transform:translateY(2px) rotate(-4deg);
+  box-shadow:0 4px 10px rgba(255,74,130,.35);
+}
+.verified{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 10px 5px 6px;border-radius:999px;
+  background:linear-gradient(180deg,#EAF4FF,#DCEDFF);
+  border:1px solid rgba(74,155,255,.35);
+  color:#2C6FD1;font-size:12px;font-weight:700;letter-spacing:.2px;
+  box-shadow:0 4px 12px rgba(74,155,255,.16);
+  animation:verifyIn .6s var(--spring) .9s both;
+}
+@keyframes verifyIn{0%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}
+.verified .ck{
+  width:16px;height:16px;flex:none;display:block;
+  animation:ckPop .55s var(--spring) 1.35s both;
+}
+@keyframes ckPop{0%{transform:scale(0) rotate(-25deg)}100%{transform:scale(1) rotate(0)}}
+.verified b{font-weight:900;color:#1E5FB8}
+
+/* ===================== 店铺资质卡 ===================== */
+.trust{
+  margin-top:14px;background:#fff;border:1px solid #F5E6ED;border-radius:18px;
+  padding:12px 13px 6px;box-shadow:0 8px 22px rgba(226,86,140,.08);
+}
+.trust-row{display:flex;gap:7px;flex-wrap:wrap}
+.tb{
+  display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#5C7A9E;
+  background:#F5FAFF;border:1px solid #DCEBFF;padding:5px 8px;border-radius:9px;
+}
+.tb svg{width:13px;height:13px;flex:none}
+.tb b{color:#1E5FB8;font-weight:800;margin-left:-2px}
+.trust-stats{
+  display:flex;align-items:center;width:100%;margin-top:9px;padding:8px 0 9px;
+  border:0;border-top:1px solid #F7ECF1;background:none;cursor:pointer;font-family:inherit;
+}
+.ts{flex:1;text-align:center;position:relative}
+.ts+.ts:before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:1px;background:#F5E8EE}
+.ts b{display:block;font-size:17px;font-weight:900;color:#E4286F;line-height:1.15;font-variant-numeric:tabular-nums}
+.ts span{font-size:10px;color:#AC8D9D;letter-spacing:.3px}
+.trust-stats em{margin-left:4px;font-style:normal;font-size:11px;font-weight:700;color:#C98AB0;white-space:nowrap}
+
+/* ===================== 英雄区 ===================== */
+.hero{position:relative;margin-top:16px}
+.hero-card{
+  position:relative;overflow:hidden;border-radius:26px;padding:18px 16px 16px;
+  background:
+    radial-gradient(120% 90% at 100% 0%,rgba(214,231,255,.55),rgba(214,231,255,0) 55%),
+    linear-gradient(150deg,#FFF3F9 0%,#FFE7F2 48%,#FFDFF0 100%);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:var(--shadow);
+}
+.hero-card:after{
+  content:"";position:absolute;inset:-40% -10% auto auto;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,0) 62%);
+  pointer-events:none;
+}
+.hero-title{
+  font-family:"ZCOOL KuaiLe",sans-serif;font-size:27px;line-height:1.24;margin:0 0 6px;color:#4E2B3B;
+  text-shadow:0 3px 0 #fff,0 8px 18px rgba(255,120,170,.28);
+}
+.hero-title span{color:var(--deep)}
+.hero-sub{margin:0;font-size:12.5px;color:#9A6A7E;letter-spacing:.4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{
+  font-size:11px;font-weight:700;color:#D8477F;padding:5px 9px;border-radius:999px;
+  background:rgba(255,255,255,.86);border:1px solid rgba(255,163,197,.6);
+  box-shadow:0 3px 8px rgba(255,120,170,.12);
+}
+.chip.blue{color:#2C6FD1;border-color:rgba(132,181,255,.7);background:rgba(240,248,255,.9)}
+.mascot{
+  position:absolute;right:-6px;bottom:-14px;width:150px;height:150px;object-fit:contain;
+  filter:drop-shadow(0 10px 16px rgba(224,110,160,.28));
+  animation:floaty 4.6s ease-in-out infinite;
+}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1.5deg)}}
+.hero-body{position:relative;z-index:2;max-width:66%}
+
+/* 猫爪盖章封条（35-like-paw 简化：一轻一重两下） */
+.seal{
+  position:absolute;right:12px;top:12px;display:flex;align-items:center;gap:4px;
+  padding:4px 9px 4px 5px;border-radius:10px;background:rgba(255,255,255,.94);
+  color:#E4286F;font-size:10.5px;font-weight:900;letter-spacing:.5px;
+  border:1px dashed rgba(255,110,165,.7);z-index:4;
+  opacity:0;transform:rotate(-9deg);
+  animation:sealStamp 1s var(--spring) 1.15s forwards;
+}
+@keyframes sealStamp{
+  0%{opacity:0;transform:rotate(-14deg) scale(1.9)}
+  55%{opacity:1;transform:rotate(-7deg) scale(.92)}
+  75%{transform:rotate(-9deg) scale(1.04)}
+  100%{opacity:1;transform:rotate(-9deg) scale(1)}
+}
+.seal svg{width:16px;height:16px;display:block}
+
+.ribbon{
+  margin-top:12px;border-radius:16px;padding:11px 14px;
+  background:linear-gradient(90deg,#FF6EA9,#FF3D86 60%,#FF7FB4);
+  color:#fff;font-size:13px;font-weight:700;letter-spacing:.6px;
+  display:flex;align-items:center;gap:8px;
+  box-shadow:0 10px 24px rgba(255,74,130,.28);
+  position:relative;overflow:hidden;
+}
+.ribbon:before{
+  content:"";position:absolute;inset:0;transform:translateX(-60%);
+  background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) 50%,transparent 80%);
+  animation:sheen 3.6s ease-in-out infinite;
+}
+@keyframes sheen{0%{transform:translateX(-70%)}55%,100%{transform:translateX(130%)}}
+.ribbon b{background:rgba(255,255,255,.24);padding:2px 7px;border-radius:999px;font-size:11px}
+.ribbon span{position:relative;z-index:2}
+
+/* ===================== 商品 ===================== */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin:26px 2px 12px}
+.sec-title{font-family:"ZCOOL KuaiLe",sans-serif;font-size:19px;color:#4E2B3B;margin:0;display:flex;align-items:center;gap:7px}
+.sec-title i{width:6px;height:18px;border-radius:4px;background:linear-gradient(180deg,#FF8FB9,#FF3D86);display:inline-block;transform:rotate(8deg)}
+.sec-title u{text-decoration:none;font-family:"Noto Sans SC",sans-serif;font-size:11px;font-weight:700;color:#C98AA6;background:#FFEFF6;padding:2px 7px;border-radius:999px}
+.sec-note{font-size:11.5px;color:#B08A9B}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{
+  position:relative;border-radius:20px;padding:12px;background:rgba(255,255,255,.86);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 10px 26px rgba(226,86,140,.14);
+  opacity:0;transform:translateY(16px) scale(.96);
+  transition:opacity .5s ease,transform .65s var(--spring),box-shadow .3s;
+  overflow:hidden;cursor:pointer;
+}
+.card.in{opacity:1;transform:none}
+.card:active{transform:scale(.975)}
+.card .thumb{
+  height:82px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:40px;position:relative;overflow:hidden;
+  background:linear-gradient(150deg,#FFF0F7,#FFE0EE);
+}
+.card.p2 .thumb{background:linear-gradient(150deg,#F2F0FF,#E7E1FF)}
+.card.p3 .thumb{background:linear-gradient(150deg,#FFF1EC,#FFE3DE)}
+.card.p4 .thumb{background:linear-gradient(150deg,#EEFBF9,#DFF3F9)}
+.card .thumb:not(.hasimg):after{
+  content:"";position:absolute;left:8%;right:8%;top:6px;height:22px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));
+}
+.card .thumb em,.sheet-prod .th em{position:relative;z-index:2}
+.card .thumb img,.sheet-prod .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;padding:3px}
+.card .thumb.hasimg,.sheet-prod .th.hasimg{position:relative;overflow:hidden;padding:0}
+.sheet-prod .th img{border-radius:16px}
+.mark{
+  font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-style:normal;
+  font-size:29px;letter-spacing:.5px;line-height:1;
+  filter:drop-shadow(0 4px 6px rgba(226,86,140,.22));
+}
+.card.p1 .mark{color:#F0417E}
+.card.p2 .mark{color:#7B6BFF;font-size:26px}
+.card.p3 .mark{color:#FF8A5C}
+.card.p4 .mark{color:#12B76A;font-size:27px}
+.sheet-prod .th .mark{font-size:20px}
+.sheet-prod .th .mark{color:#E4286F}
+.card .tag{
+  position:absolute;top:8px;left:8px;z-index:3;font-size:10px;font-weight:900;color:#fff;
+  padding:2px 7px;border-radius:999px;background:linear-gradient(90deg,#FF7FB2,#FF3D86);
+  box-shadow:0 4px 10px rgba(255,74,130,.3);
+}
+.card h3{margin:10px 0 4px;font-size:14.5px;font-weight:700;color:#4E2B3B;letter-spacing:.2px}
+.card p{margin:0;font-size:11px;color:#A98296;line-height:1.5;min-height:33px}
+.card .foot{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+.price{font-family:"Noto Sans SC",sans-serif;font-weight:900;color:var(--deep);font-size:17px;letter-spacing:-.3px}
+.price small{font-size:11px;font-weight:900;margin-right:1px}
+.price.free{font-size:15px;color:#12B76A;letter-spacing:0}
+.buy{
+  border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:11.5px;color:#fff;
+  padding:7px 12px;border-radius:999px;background:linear-gradient(180deg,#FF7FB2,#FF3D86);
+  box-shadow:0 6px 14px rgba(255,61,134,.32);
+  transition:transform .32s var(--spring);
+}
+.buy:active{transform:scale(.9)}
+
+/* ===================== 侧边悬浮小浮窗 ===================== */
+.dock{
+  position:fixed;right:8px;top:52%;transform:translateY(-50%);z-index:35;
+  display:flex;flex-direction:column;gap:9px;
+}
+.dock-btn{
+  width:48px;height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.95);
+  background:rgba(255,255,255,.82);backdrop-filter:blur(10px);
+  box-shadow:0 10px 22px rgba(226,86,140,.2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  color:#D8477F;cursor:pointer;padding:0;
+  transition:transform .38s var(--spring),box-shadow .3s;
+  opacity:0;transform:translateX(24px);
+}
+.dock-btn.in{opacity:1;transform:none}
+.dock-btn:nth-child(2).in{transition-delay:.06s}
+.dock-btn:nth-child(3).in{transition-delay:.12s}
+.dock-btn:nth-child(4).in{transition-delay:.18s}
+.dock-btn:hover{transform:translateY(-2px) scale(1.07);box-shadow:0 14px 26px rgba(226,86,140,.28)}
+.dock-btn:active{transform:scale(.9)}
+.dock-btn svg{width:19px;height:19px;display:block}
+.dock-btn span{font-size:9.5px;font-weight:900;letter-spacing:.2px;line-height:1}
+.dock-btn.hot{background:linear-gradient(180deg,#FF7FB2,#FF3D86);color:#fff;border-color:rgba(255,255,255,.6)}
+.dock-dot{position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:#31D17C;box-shadow:0 0 0 3px rgba(49,209,124,.22);animation:dotPulse 1.6s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.28);opacity:.65}}
+
+/* ===================== 遮罩 & 抽屉 ===================== */
+.mask{
+  position:fixed;inset:0;z-index:38;background:rgba(92,28,58,.32);
+  backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .38s ease;
+}
+.mask.on{opacity:1;pointer-events:auto}
+
+.sheet{
+  position:fixed;left:50%;bottom:0;z-index:40;width:100%;max-width:480px;height:auto;max-height:70vh;
+  transform:translate(-50%,102%);
+  transition:transform .56s cubic-bezier(.3,1.24,.46,1);
+  background:linear-gradient(180deg,#FFFFFF 0%,#FFF6FA 100%);
+  border-radius:30px 30px 0 0;
+  box-shadow:0 -20px 60px rgba(200,60,110,.26);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sheet.open{transform:translate(-50%,0)}
+.sheet.tall{height:70vh}
+.sheet.short{min-height:0}
+.sheet-grab{
+  padding:9px 0 3px;display:flex;justify-content:center;flex:none;cursor:grab;touch-action:none;
+}
+.sheet-grab i{width:44px;height:5px;border-radius:99px;background:#FFD0E1;display:block}
+.sheet-close{
+  position:absolute;top:12px;right:12px;z-index:5;width:30px;height:30px;border-radius:50%;
+  border:0;cursor:pointer;color:#C0798F;background:#FFEAF3;font-size:17px;line-height:1;
+  display:flex;align-items:center;justify-content:center;padding:0 0 1px;
+  transition:transform .3s var(--spring),background .2s;
+}
+.sheet-close:hover{transform:rotate(90deg) scale(1.08);background:#FFDCEB}
+.sheet-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 20px}
+
+/* 抽屉内商品头 */
+.sheet-prod{display:flex;gap:11px;align-items:center;padding:10px 0 14px}
+.sheet-prod .th{
+  width:56px;height:56px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  font-size:28px;background:linear-gradient(150deg,#FFF0F7,#FFDDEC);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 8px 18px rgba(255,120,170,.18);
+  animation:capsuleDrop .62s var(--spring) both;
+}
+@keyframes capsuleDrop{
+  0%{transform:translateY(-26px) scale(.7) rotate(-12deg);opacity:.4}
+  100%{transform:none;opacity:1}
+}
+.sheet-prod h4{margin:0 0 3px;font-size:16px;color:#4E2B3B;font-weight:900}
+.sheet-prod p{margin:0;font-size:11.5px;color:#A98296}
+.sheet-prod .sp{margin-left:auto;text-align:right;font-weight:900;color:var(--deep);font-size:19px}
+.sheet-prod .sp small{font-size:11px}
+
+.field-label{font-size:12px;font-weight:700;color:#8E6072;margin:14px 0 8px;display:flex;align-items:center;gap:5px}
+.field-label i{width:5px;height:5px;border-radius:50%;background:var(--pink);display:inline-block}
+.input-wrap{position:relative}
+.input-wrap input{
+  width:100%;font-family:inherit;font-size:15px;font-weight:700;color:#4E2B3B;
+  padding:13px 14px;border-radius:15px;border:1.5px solid #FFD9E8;background:#FFFBFD;
+  outline:none;transition:border-color .25s,box-shadow .25s,transform .3s var(--spring);
+}
+.input-wrap input::placeholder{font-weight:400;color:#D3AEBF}
+.input-wrap input:focus{border-color:#FF8DBB;box-shadow:0 0 0 4px rgba(255,141,187,.18)}
+.input-wrap.err input{border-color:#FF5C5C;box-shadow:0 0 0 4px rgba(255,92,92,.14)}
+.input-wrap.err{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.hint{font-size:11px;color:#BD93A6;margin-top:7px;line-height:1.5}
+
+.pays{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.pay{
+  border:1.5px solid #FFDFEB;background:#FFFAFC;border-radius:15px;padding:11px 6px 9px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;
+  font-family:inherit;color:#8E6072;font-size:11.5px;font-weight:700;
+  transition:transform .38s var(--spring),border-color .25s,box-shadow .25s,background .25s;
+  position:relative;
+}
+.pay:active{transform:scale(.94)}
+.pay.on{
+  border-color:#FF8DBB;background:#FFF2F8;color:#D8477F;
+  box-shadow:0 8px 18px rgba(255,110,165,.22);transform:scale(1.03);
+}
+.pay.on .pay-ico{animation:jellyPop .5s var(--spring)}
+@keyframes jellyPop{0%{transform:scale(1)}40%{transform:scale(1.18,.86)}70%{transform:scale(.94,1.06)}100%{transform:scale(1)}}
+.pay-ico{width:32px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px}
+.pay-ico.qq{background:linear-gradient(160deg,#3EC8F5,#0F9FE0)}
+.pay-ico.wx{background:linear-gradient(160deg,#4BE07B,#12A94B)}
+.pay-ico.ali{background:linear-gradient(160deg,#4C9EFF,#146FE0);font-size:14px}
+.pay .soon{position:absolute;bottom:3px;right:5px;font-style:normal;font-size:8.5px;color:#C39AAC;background:#FFF0F6;padding:1px 4px;border-radius:6px}
+.pay .ok{
+  position:absolute;top:3px;right:4px;width:15px;height:15px;border-radius:50%;
+  background:var(--deep);color:#fff;font-size:9px;display:none;align-items:center;justify-content:center;
+}
+.pay.on .ok{display:flex;animation:ckPop .4s var(--spring)}
+
+.btn-main{
+  display:block;text-align:center;text-decoration:none;box-sizing:border-box;
+  width:100%;margin-top:18px;border:0;cursor:pointer;font-family:inherit;
+  font-size:15.5px;font-weight:900;color:#fff;letter-spacing:.5px;
+  padding:15px;border-radius:17px;background:linear-gradient(180deg,#FF7FB2,#FF3D86);
+  box-shadow:0 12px 26px rgba(255,61,134,.34);
+  transition:transform .38s var(--spring),filter .2s;
+}
+.btn-main:active{transform:scale(.96)}
+.btn-main.ali{
+  background:linear-gradient(180deg,#5AA6FF,#146FE0);
+  box-shadow:0 12px 26px rgba(20,111,224,.3);
+}
+.ali-badge{
+  width:64px;height:64px;border-radius:20px;margin:6px auto 4px;
+  background:linear-gradient(160deg,#4C9EFF,#146FE0);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 12px 26px rgba(20,111,224,.26);
+  animation:capsuleDrop .6s var(--spring) both;
+}
+.ali-badge span{color:#fff;font-weight:900;font-size:28px;font-family:"Noto Sans SC",sans-serif}
+.btn-main + .ghost{margin-top:10px}
+.btn-main:disabled{filter:saturate(.5) brightness(.98);cursor:default}
+.ghost{width:100%;margin-top:10px;border:1.5px solid #FFD9E8;background:#fff;color:#D8477F;font-family:inherit;font-weight:900;font-size:13.5px;padding:12px;border-radius:15px;cursor:pointer}
+.guards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.guards div{
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;border-radius:12px;
+  background:linear-gradient(180deg,#FFFAFC,#FFF2F8);border:1px solid #FFE3EE;
+}
+.guards b{font-size:15px;line-height:1}
+.guards span{font-size:10px;font-weight:700;color:#B37E93}
+.tiny-note{font-size:10.5px;color:#C7A2B2;text-align:center;margin-top:12px;line-height:1.6}
+
+/* 果冻糖霜进度条（27-progress-jelly 简化） */
+.progress-box{padding:28px 4px 8px;text-align:center}
+.jbar{
+  position:relative;height:26px;border-radius:99px;background:#FFECF4;
+  box-shadow:inset 0 2px 6px rgba(226,86,140,.16);overflow:hidden;
+}
+.jbar .fill{
+  position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#FF2674,#FF5C98 55%,#FF9AB8);
+  box-shadow:0 0 18px rgba(255,52,124,.45);
+  transition:width 1.55s cubic-bezier(.65,.02,.32,1);
+  overflow:hidden;
+}
+.jbar .fill:before{
+  content:"";position:absolute;left:10px;right:10px;top:5px;height:8px;border-radius:99px;
+  background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.1));
+}
+.jbar .fill:after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 70%,rgba(255,255,255,.75) 0 3px,transparent 3px),
+             radial-gradient(circle at 62% 32%,rgba(255,255,255,.7) 0 2.5px,transparent 2.5px),
+             radial-gradient(circle at 84% 74%,rgba(255,255,255,.6) 0 2px,transparent 2px);
+  animation:jellyShimmer 2.2s linear infinite;
+}
+@keyframes jellyShimmer{0%{transform:translateX(-8px)}100%{transform:translateX(8px)}}
+.jbar .pct{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(200,40,100,.4);z-index:3}
+.drop{position:absolute;width:7px;height:7px;border-radius:50%;background:#FF4C8E;box-shadow:inset -1px -1px 2px rgba(255,255,255,.8);pointer-events:none}
+.progress-tip{margin-top:16px;font-size:13px;font-weight:700;color:#C06A8C;letter-spacing:.4px}
+.loading-dots{display:inline-flex;gap:4px;vertical-align:middle;margin-left:4px}
+.loading-dots i{width:6px;height:6px;border-radius:50%;background:#FF7FB2;animation:dotBounce 1s infinite}
+.loading-dots i:nth-child(2){animation-delay:.15s}
+.loading-dots i:nth-child(3){animation-delay:.3s}
+@keyframes dotBounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-6px);opacity:1}}
+
+/* 成功态 + 猫爪章 */
+.success{position:relative;text-align:center;padding:26px 6px 6px}
+.paw-big{width:88px;height:88px;margin:0 auto 6px;display:block;color:#FF3D86;transform-origin:50% 60%;animation:pawStamp .9s var(--spring) .12s both}
+@keyframes pawStamp{
+  0%{opacity:0;transform:rotate(-18deg) scale(2.1)}
+  50%{opacity:1;transform:rotate(-6deg) scale(.9)}
+  72%{transform:rotate(-9deg) scale(1.06)}
+  100%{opacity:1;transform:rotate(-8deg) scale(1)}
+}
+.success h3{margin:6px 0 6px;font-family:"ZCOOL KuaiLe",sans-serif;font-size:21px;color:#4E2B3B}
+.success p{margin:0;font-size:12px;color:#A98296;line-height:1.7}
+.order-no{
+  display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 4px;
+  padding:12px;border-radius:14px;background:#FFF2F8;border:1px dashed #FFB8D2;
+  font-family:ui-monospace,Menlo,monospace;font-size:15px;font-weight:700;color:#D8477F;letter-spacing:1px;
+}
+.copy{border:0;background:#fff;color:#D8477F;font-family:inherit;font-size:11px;font-weight:900;padding:4px 9px;border-radius:99px;cursor:pointer;box-shadow:0 3px 8px rgba(226,86,140,.15)}
+
+/* 客服卡 */
+.sp.free{color:#12B76A}
+.free-note{
+  padding:14px;border-radius:16px;background:linear-gradient(160deg,#F3FCF7,#F0FBF5);
+  border:1px solid #CFF0DF;
+}
+.free-note b{display:block;font-size:14.5px;color:#12805A;margin-bottom:6px}
+.free-note span{display:block;font-size:12px;line-height:1.75;color:#6E8C7E}
+.free-note ul{margin:10px 0 0;padding-left:16px}
+.free-note li{font-size:11.5px;color:#5F8272;line-height:1.9}
+.kefu{text-align:center;padding-top:6px}
+.kefu img{width:104px;height:104px;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(224,110,160,.25));animation:floaty 4s ease-in-out infinite}
+.kefu h3{margin:4px 0 4px;font-family:"ZCOOL KuaiLe",sans-serif;font-size:20px;color:#4E2B3B}
+.kefu p{margin:0 0 14px;font-size:12px;color:#A98296}
+.kefu-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border-radius:15px;background:#FFFAFC;border:1px solid #FFE3EE;margin-bottom:9px;text-align:left}
+.kefu-row b{font-size:13px;color:#4E2B3B;display:block}
+.kefu-row span{font-size:11px;color:#B08A9B}
+.kefu-row button{border:0;background:linear-gradient(180deg,#FF7FB2,#FF3D86);color:#fff;font-family:inherit;font-weight:900;font-size:11.5px;padding:8px 13px;border-radius:99px;cursor:pointer}
+textarea.jta{width:100%;font-family:inherit;font-size:13px;padding:12px;border-radius:15px;border:1.5px solid #FFD9E8;background:#FFFBFD;outline:none;resize:none;height:84px;color:#4E2B3B}
+textarea.jta:focus{border-color:#FF8DBB;box-shadow:0 0 0 4px rgba(255,141,187,.16)}
+
+.qr-panel{text-align:center;padding:2px 0 4px}
+.qr-title{font-family:"ZCOOL KuaiLe",sans-serif;font-size:20px;color:#4E2B3B;margin:2px 0 4px}
+.qr-sub{margin:0 0 10px;font-size:11px;color:#B08A9B}
+.qr-card{
+  display:inline-block;padding:9px;border-radius:18px;background:#fff;cursor:zoom-in;
+  border:1px solid #FFE3EE;box-shadow:0 12px 28px rgba(226,86,140,.16);
+}
+.qr-card img{display:block;width:178px;height:auto;border-radius:10px}
+.qr-amount{font-size:12.5px;color:#9A7285;margin:10px 0 8px}
+.qr-amount b{color:#E4286F;font-size:19px;margin-left:2px}
+.qr-zoom{
+  position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+  background:rgba(46,12,30,.82);opacity:0;pointer-events:none;transition:opacity .26s ease;
+}
+.qr-zoom.on{opacity:1;pointer-events:auto}
+.qr-zoom img{width:76vw;max-width:400px;border-radius:18px;background:#fff;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.ali-pending{text-align:center;padding:22px 4px 6px}
+.ali-pending .pay-ico.big{width:54px;height:54px;border-radius:18px;font-size:24px;margin:0 auto 12px}
+.ali-pending h3{font-family:"ZCOOL KuaiLe",sans-serif;font-size:19px;color:#4E2B3B;margin:0 0 6px}
+.ali-pending p{margin:0 0 6px;font-size:12px;color:#A98296;line-height:1.75}
+
+/* ===== 买家评价 ===== */
+.rv-head{padding:2px 0 6px}
+.rv-sum{display:flex;align-items:flex-end;gap:10px}
+.rv-sum .big{font-size:32px;font-weight:900;color:#E4286F;line-height:1;font-variant-numeric:tabular-nums}
+.rv-sum .meta{padding-bottom:2px}
+.rv-sum .meta b{display:block;font-size:12px;color:#5C3547;font-weight:800}
+.rv-sum .meta span{font-size:10.5px;color:#B08A9B}
+.rv-filters{display:flex;gap:7px;margin:11px 0 2px;flex-wrap:wrap}
+.rv-filters button{
+  border:1px solid #FFDFEB;background:#FFFAFC;color:#A98296;font-family:inherit;
+  font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:99px;cursor:pointer;
+  transition:transform .3s var(--spring),background .2s,border-color .2s;
+}
+.rv-filters button:active{transform:scale(.94)}
+.rv-filters button.on{background:#FFEDF5;border-color:#FF9BC2;color:#D8477F}
+.rv{border-top:1px solid #F8EEF3;padding:13px 0}
+.rv-top{display:flex;align-items:center;gap:8px}
+.av{
+  width:31px;height:31px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#FFE1EE,#FFC7DE);color:#CE5C8A;font-size:12px;font-weight:900;
+}
+.rv-nm{flex:1;min-width:0}
+.rv-nm b{font-size:12.5px;color:#5C3547;font-weight:700}
+.rv-nm i{display:block;font-style:normal;font-size:11px;margin-top:2px}
+.rv-time{color:#C9A6B6;font-size:10px;margin-left:7px;letter-spacing:0}
+.rv-text{margin:9px 0 7px;font-size:13px;line-height:1.72;color:#59404C}
+.rv-sku{display:inline-block;font-size:10px;color:#B37E93;background:#FFF4F9;border:1px solid #FFE3EE;padding:2px 7px;border-radius:6px}
+.rv-acts{display:flex;gap:16px;margin-top:10px}
+.rv-acts button{
+  border:0;background:none;font-family:inherit;font-size:11.5px;color:#B58AA0;cursor:pointer;padding:0;
+  display:inline-flex;align-items:center;gap:4px;transition:transform .3s var(--spring);
+}
+.rv-acts button:active{transform:scale(.9)}
+.rv-acts button.on{color:#E4286F;font-weight:700}
+.rv-reps{margin-top:9px;padding-left:10px;border-left:2px solid #FFE1EE}
+.rep{font-size:11.5px;color:#7A5E6E;line-height:1.72;margin-bottom:7px}
+.rep b{color:#C46A92;font-weight:700}
+.rep-lk{border:0;background:none;font-family:inherit;font-size:10.5px;color:#C0A0AF;cursor:pointer;margin-left:7px;padding:0}
+.rep-lk.on{color:#E4286F}
+.rp-box{display:flex;gap:8px;margin-top:10px}
+.rp-box input{
+  flex:1;min-width:0;font-family:inherit;font-size:12px;color:#5C3547;
+  padding:9px 11px;border-radius:11px;border:1.5px solid #FFD9E8;background:#FFFBFD;outline:none;
+}
+.rp-box input:focus{border-color:#FF8DBB}
+.rp-box button{
+  border:0;background:linear-gradient(180deg,#FF7FB2,#FF3D86);color:#fff;font-family:inherit;
+  font-weight:900;font-size:11.5px;padding:0 15px;border-radius:11px;cursor:pointer;
+}
+.rv-bar{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 0 2px;background:linear-gradient(180deg,rgba(255,246,250,0),#FFF6FA 45%)}
+.rv-bar button{flex:1;border:0;font-family:inherit;font-weight:900;font-size:13px;padding:12px;border-radius:14px;cursor:pointer}
+.rv-bar .good{background:linear-gradient(180deg,#FF7FB2,#FF3D86);color:#fff;box-shadow:0 8px 18px rgba(255,61,134,.26)}
+.rv-bar .bad{background:#fff;color:#B8809A;border:1.5px solid #FFD9E8}
+.rv-compose h3{font-family:"ZCOOL KuaiLe",sans-serif;font-size:19px;color:#4E2B3B;margin:4px 0 2px}
+.rv-compose p.sub{margin:0 0 10px;font-size:11.5px;color:#B08A9B}
+.pick{display:flex;gap:7px;margin:6px 0 2px}
+.pick span{font-size:28px;line-height:1;color:#EAD8E1;cursor:pointer;transition:transform .3s var(--spring)}
+.pick span.on{color:#FFB02E}
+.pick span:active{transform:scale(.85)}
+/* 客服群二维码 */
+.qr-mini{margin:6px auto 0;padding:9px;background:#fff;border:1px solid #FFE3EE;border-radius:18px;box-shadow:0 10px 24px rgba(226,86,140,.14);display:inline-block;cursor:zoom-in}
+.qr-mini img{display:block;width:196px;height:auto;border-radius:10px}
+.qr-mini-tip{font-size:10.5px;color:#BF98A9;margin-top:8px}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);z-index:90;
+  background:rgba(78,36,58,.94);color:#fff;font-size:13px;font-weight:700;
+  padding:13px 20px;border-radius:16px;opacity:0;pointer-events:none;
+  transition:opacity .28s ease,transform .45s var(--spring);max-width:74vw;text-align:center;line-height:1.5;
+  box-shadow:0 18px 40px rgba(80,20,50,.35);
+}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+footer{margin-top:26px;text-align:center;font-size:10.5px;color:#C0A0AF;line-height:1.9}
+footer b{color:#C77D9C}
+@media (min-width:600px){.dock{right:calc(50% - 250px)}}
+@media (max-width:360px){.mascot{width:118px;height:118px}.hero-title{font-size:23px}}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+}
+</style>
+</head>
+<body>
+
+<canvas id="petals" aria-hidden="true"></canvas>
+
+<!-- ===== 入场：花瓣绽放 ===== -->
+<div id="splash">
+  <div class="bloom" id="bloom"></div>
+  <div class="splash-tip">小 y 网络 · 正在开花</div>
+</div>
+
+<div class="page">
+
+  <!-- ===== 顶栏 ===== -->
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand">小<em>y</em>网络</div>
+      <div class="verified">
+        <svg class="ck" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.6l2.2 1.9 2.9-.2 1 2.7 2.5 1.6-.9 2.8.9 2.8-2.5 1.6-1 2.7-2.9-.2L12 21.4l-2.2-1.9-2.9.2-1-2.7L3.4 15.4l.9-2.8-.9-2.8 2.5-1.6 1-2.7 2.9.2z" fill="#4A9BFF"/>
+          <path d="M8 12.3l2.7 2.6 5.2-5.3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        已认证
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== 店铺资质 / 评价入口 ===== -->
+  <section class="trust">
+    <div class="trust-row">
+      <span class="tb">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M9 12.2l2.2 2.2 4-4.2"/></svg>
+        已缴纳保证金 <b>¥2,000</b>
+      </span>
+      <span class="tb">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.2 20c.7-3.4 3.5-5.2 6.8-5.2s6.1 1.8 6.8 5.2"/></svg>
+        店铺真实性已核验
+      </span>
+    </div>
+    <button class="trust-stats" id="openReviews" aria-label="查看买家评价">
+      <div class="ts"><b id="stGood">93%</b><span>好评率</span></div>
+      <div class="ts"><b id="stTotal">1,024</b><span>累计评价</span></div>
+      <div class="ts"><b id="stBad">4</b><span>近 7 天差评</span></div>
+      <em>查看评价 ›</em>
+    </button>
+  </section>
+
+  <!-- ===== 英雄区 ===== -->
+  <section class="hero">
+    <div class="hero-card">
+      <div class="seal">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <ellipse cx="12" cy="15.6" rx="5" ry="4.2" fill="currentColor"/>
+          <ellipse cx="5.6" cy="10.2" rx="2.1" ry="2.6" fill="currentColor" transform="rotate(-18 5.6 10.2)"/>
+          <ellipse cx="9.7" cy="7.6" rx="2" ry="2.5" fill="currentColor"/>
+          <ellipse cx="14.3" cy="7.6" rx="2" ry="2.5" fill="currentColor"/>
+          <ellipse cx="18.4" cy="10.2" rx="2.1" ry="2.6" fill="currentColor" transform="rotate(18 18.4 10.2)"/>
+        </svg>
+        官方验货
+      </div>
+      <img class="mascot" src="assets/bunny.png" alt="小y网络吉祥物">
+      <div class="hero-body">
+        <h1 class="hero-title">小y网络<br><span>卡片小铺</span></h1>
+        <p class="hero-sub">iOS · 安卓 · iPad 全平台定制</p>
+        <div class="chips">
+          <span class="chip blue">稳定版本</span>
+          <span class="chip">保姆教学</span>
+          <span class="chip">不入后悔</span>
+        </div>
+      </div>
+    </div>
+    <div class="ribbon">
+      <span>下单即送 <b>气泡 · 字体 · 语音包</b></span>
+    </div>
+  </section>
+
+  <!-- ===== 商品 ===== -->
+  <section>
+    <div class="sec-head">
+      <h2 class="sec-title"><i></i>在售商品 <u>4 款</u></h2>
+      <div class="sec-note">点卡片看详情</div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <footer>
+    小y网络 · 卡片小铺 &nbsp;|&nbsp; 工作日 10:00–24:00 在线<br>
+    虚拟商品一经发出不支持无理由退换 · 有问题先找<b>客服</b>
+  </footer>
+</div>
+
+<!-- ===== 侧边悬浮小浮窗 ===== -->
+<aside class="dock" id="dock">
+  <button class="dock-btn hot" data-act="kefu" aria-label="联系客服">
+    <span class="dock-dot"></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 13v-1a8 8 0 0116 0v1"/><rect x="2.5" y="13" width="4" height="6.5" rx="2"/><rect x="17.5" y="13" width="4" height="6.5" rx="2"/><path d="M19.5 19.5c0 1.6-2.2 2.5-4.5 2.5"/>
+    </svg>
+    <span>客服</span>
+  </button>
+  <button class="dock-btn" data-act="refund" aria-label="申请退款">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 8H16.5a4 4 0 010 8H6"/><path d="M9.5 4.5L5.5 8l4 3.5"/>
+    </svg>
+    <span>退款</span>
+  </button>
+  <button class="dock-btn" data-act="query" aria-label="查询订单">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9.5 12h6M9.5 16h4"/>
+    </svg>
+    <span>订单</span>
+  </button>
+  <button class="dock-btn" data-act="reviews" aria-label="买家评价">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.9z"/>
+    </svg>
+    <span>评价</span>
+  </button>
+  <button class="dock-btn" data-act="top" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19V6"/><path d="M6.5 11L12 5.5 17.5 11"/>
+    </svg>
+    <span>顶部</span>
+  </button>
+</aside>
+
+<!-- ===== 遮罩 + 底部抽屉 ===== -->
+<div class="mask" id="mask"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="商品详情">
+  <div class="sheet-grab" id="grab"><i></i></div>
+  <button class="sheet-close" id="sheetClose" aria-label="关闭">✕</button>
+  <div class="sheet-body" id="sheetBody"></div>
+</section>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   动效来源：xiaoxia-motion-library (MIT)
+   · 30-loading-petals 花瓣绽放 → 入场 splash
+   · 12-petal-fall     花瓣飘落 → 背景 canvas
+   · 27-progress-jelly 果冻糖霜 → 下单进度条
+   · 35-like-paw       猫爪盖章 → 验货封条 / 下单成功
+   · 38-count-roll     回弹滚字 → 价格数字
+   · 29-button-magnet / 26-switch-jelly → 按钮与支付项弹簧反馈
+   · 36-pull-capsule   扭蛋掉落 → 抽屉商品图标落位
+   · 30-loading-dots   弹跳三点 → 处理中文案
+   ============================================================ */
+
+/* ---------- 工具 ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('on'), 1900);
+}
+
+/* ---------- 图片放大（二维码） ---------- */
+function zoomImage(src, tip){
+  const z = document.createElement('div');
+  z.className = 'qr-zoom';
+  z.innerHTML = `<img src="${src}" alt="${tip || '二维码'}">`;
+  document.body.appendChild(z);
+  requestAnimationFrame(() => z.classList.add('on'));
+  z.onclick = () => { z.classList.remove('on'); setTimeout(() => z.remove(), 260); };
+}
+
+/* ---------- 商品数据 ---------- */
+const PRODUCTS = [
+  { id:'p1', name:'iOS 设备',   desc:'质保 1 年 · 秒出 · 无限补', price:19.9, mark:'iOS',  img:'assets/poster.png', tag:'秒出', cls:'p1' },
+  { id:'p2', name:'安卓设备',   desc:'质保 1 年 · 秒出 · 无限补', price:19.9, mark:'安卓', img:'assets/poster.png', tag:'秒出', cls:'p2' },
+  { id:'p3', name:'iPad 设备',  desc:'质保 1 年 · 秒出 · 无限补', price:19.9, mark:'iPad', img:'assets/poster.png', tag:'秒出', cls:'p3' },
+  { id:'p4', name:'远程一对一指导', desc:'如有不懂可联系客服远程一对一指导安装', price:0, mark:'1v1', tag:'免费', cls:'p4' }
+];
+const PAYS = [
+  { k:'wx',  name:'微信支付', cls:'wx',  icon:'微' },
+  { k:'ali', name:'支付宝',  cls:'ali', icon:'支' }
+];
+const ALI_PAY = 'https://qr.alipay.com/45t10877pjmfyivwv6y1i65';
+const WX_QR = 'assets/wx-pay.png';
+
+/* ---------- 渲染商品卡 ---------- */
+function renderCards(){
+  $('#grid').innerHTML = PRODUCTS.map(p => `
+    <article class="card ${p.cls}" data-id="${p.id}" tabindex="0" role="button" aria-label="${p.name}">
+      <span class="tag">${p.tag}</span>
+      <div class="thumb${p.img ? ' hasimg' : ''}">${p.img ? `<img src="${p.img}" alt="${p.name}">` : `<em class="mark">${p.mark}</em>`}</div>
+      <h3>${p.name}</h3>
+      <p>${p.desc}</p>
+      <div class="foot">
+        ${p.price === 0
+          ? '<div class="price free">免费</div>'
+          : `<div class="price"><small>¥</small><span data-price="${p.price}">0.0</span></div>`}
+        <button class="buy" data-id="${p.id}">购买</button>
+      </div>
+    </article>`).join('');
+}
+
+/* ---------- 价格回弹滚字（38-count-roll） ---------- */
+function rollPrice(el, target){
+  if (REDUCE){ el.textContent = target.toFixed(target % 1 ? 1 : 0); return; }
+  const dur = 1050, t0 = performance.now(), from = target * 0.32, s = 1.70158;
+  const dec = target % 1 ? 1 : 0;
+  function tick(now){
+    const t = clamp((now - t0) / dur);
+    const x = t - 1;
+    const e = 1 + (s + 1) * x * x * x + s * x * x;   // easeOutBack 回弹
+    const vu = Math.min(e, 1);
+    el.textContent = (from + (target - from) * vu).toFixed(dec);
+    if (t < 1) requestAnimationFrame(tick);
+    else el.textContent = target.toFixed(dec);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- 滚动入场 ---------- */
+const io = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    el.classList.add('in');
+    const pr = el.querySelector('[data-price]');
+    if (pr && !pr.dataset.done){
+      pr.dataset.done = '1';
+      setTimeout(() => rollPrice(pr, Number(pr.dataset.price)), 180);
+    }
+    io.unobserve(el);
+  });
+}, { threshold: .18 });
+
+/* ---------- 背景飘落花瓣（12-petal-fall 简化常驻） ---------- */
+function initPetals(){
+  const cv = $('#petals'), ctx = cv.getContext('2d');
+  let W, H, DPR = Math.min(devicePixelRatio || 1, 2), petals = [];
+  const COLORS = ['255,183,210', '255,150,190', '255,206,226', '255,235,244'];
+  function resize(){
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const n = Math.max(9, Math.round(W / 46));
+    petals = Array.from({ length: n }, (_, i) => spawn(true, i));
+  }
+  function spawn(init, i){
+    return {
+      x: Math.random() * W,
+      y: init ? Math.random() * H : -20,
+      r: 5 + Math.random() * 6,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - .5) * .9,
+      vy: 12 + Math.random() * 20,
+      ph: Math.random() * Math.PI * 2,
+      a: .28 + Math.random() * .3,
+      c: COLORS[(i ?? Math.floor(Math.random() * COLORS.length)) % COLORS.length]
+    };
+  }
+  function petalPath(c, r){
+    c.beginPath();
+    c.moveTo(0, -r * 1.35);
+    c.bezierCurveTo(r * 1.05, -r * .7, r * .78, r * .9, 0, r * 1.28);
+    c.bezierCurveTo(-r * .78, r * .9, -r * 1.05, -r * .7, 0, -r * 1.35);
+    c.closePath();
+  }
+  let last = performance.now();
+  function frame(now){
+    const dt = Math.min(40, now - last) / 1000; last = now;
+    ctx.clearRect(0, 0, W, H);
+    for (const p of petals){
+      p.y += p.vy * dt;
+      p.x += Math.sin(p.ph + now / 1400) * 14 * dt;
+      p.rot += p.vr * dt;
+      if (p.y > H + 30){ Object.assign(p, spawn(false)); }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      petalPath(ctx, p.r);
+      ctx.fillStyle = `rgba(${p.c},${p.a})`;
+      ctx.fill();
+      ctx.restore();
+    }
+    requestAnimationFrame(frame);
+  }
+  resize();
+  addEventListener('resize', resize);
+  if (!REDUCE) requestAnimationFrame(frame);
+}
+
+/* ---------- 入场 splash（30-loading-petals） ---------- */
+function initSplash(){
+  const bloom = $('#bloom');
+  const n = 6;
+  for (let i = 0; i < n; i++){
+    const el = document.createElement('i');
+    el.className = 'petal';
+    el.style.setProperty('--r', (i * 360 / n) + 'deg');
+    el.style.animationDelay = (i * 55) + 'ms';
+    bloom.appendChild(el);
+  }
+  const core = document.createElement('div');
+  core.className = 'bloom-core';
+  bloom.appendChild(core);
+  const hide = () => {
+    const sp = $('#splash');
+    sp.classList.add('hide');
+    setTimeout(() => sp.remove(), 620);
+    startReveal();
+  };
+  setTimeout(hide, REDUCE ? 120 : 1250);
+}
+
+/* ---------- 入场后续 ---------- */
+function startReveal(){
+  $$('.card').forEach(el => io.observe(el));
+  $$('.dock-btn').forEach(el => el.classList.add('in'));
+}
+
+/* ---------- 抽屉 ---------- */
+const sheet = $('#sheet'), mask = $('#mask'), body = $('#sheetBody');
+let state = { mode:null, product:null, pay:'wx' };
+
+function openSheet(tall){
+  sheet.classList.toggle('tall', !!tall);
+  mask.classList.add('on');
+  sheet.classList.add('open');
+  document.body.classList.add('lock');
+  body.scrollTop = 0;
+}
+function closeSheet(){
+  mask.classList.remove('on');
+  sheet.classList.remove('open');
+  document.body.classList.remove('lock');
+  sheet.style.transform = '';
+  state.mode = null;
+}
+
+/* 购买抽屉 */
+function sheetBuy(p){
+  state = { mode:'buy', product:p, pay:'wx' };
+  body.innerHTML = `
+    <div class="sheet-prod">
+      <div class="th${p.img ? ' hasimg' : ''}">${p.img ? `<img src="${p.img}" alt="${p.name}">` : `<em class="mark">${p.mark}</em>`}</div>
+      <div>
+        <h4>${p.name}</h4>
+        <p>${p.desc}</p>
+      </div>
+      <div class="sp"><small>¥</small>${p.price.toFixed(p.price % 1 ? 1 : 0)}</div>
+    </div>
+    <div class="field-label"><i></i>手机号（发卡 + 售后用）</div>
+    <div class="input-wrap" id="phWrap">
+      <input id="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号" autocomplete="tel">
+    </div>
+    <div class="field-label"><i></i>选择支付方式</div>
+    <div class="pays" id="pays">
+      ${PAYS.map(x => `
+        <button class="pay${x.k === 'wx' ? ' on' : ''}" data-pay="${x.k}">
+          <span class="ok">✓</span>
+          <span class="pay-ico ${x.cls}">${x.icon}</span>
+          ${x.name}${x.soon ? '<i class="soon">待开通</i>' : ''}
+        </button>`).join('')}
+    </div>
+    <button class="btn-main" id="submit">立即支付 ¥${p.price.toFixed(p.price % 1 ? 1 : 0)}</button>
+    <div class="guards">
+      <div><b>🐰</b><span>秒发卡</span></div>
+      <div><b>🎀</b><span>稳定版本</span></div>
+      <div><b>🌸</b><span>售后无忧</span></div>
+    </div>
+    <div class="tiny-note">付款后请把订单号发给客服，3 分钟内发卡<br>虚拟商品发货后不支持无理由退换</div>
+  `;
+  bindBuy();
+  openSheet(true);
+}
+
+function bindBuy(){
+  const ph = $('#phone'), wrap = $('#phWrap');
+  ph.addEventListener('input', () => {
+    ph.value = ph.value.replace(/\D/g, '').slice(0, 11);
+    wrap.classList.remove('err');
+  });
+  $('#pays').addEventListener('click', e => {
+    const b = e.target.closest('.pay'); if (!b) return;
+    $$('.pay').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    state.pay = b.dataset.pay;
+  });
+  $('#submit').addEventListener('click', () => {
+    const v = ph.value.trim();
+    if (!/^1\d{10}$/.test(v)){
+      wrap.classList.add('err');
+      ph.focus();
+      toast('手机号要填 11 位哦～');
+      return;
+    }
+    runPay(v);
+  });
+}
+
+/* 0 元远程指导抽屉 */
+function sheetFree(p){
+  state = { mode:'free', product:p, pay:'wx' };
+  body.innerHTML = `
+    <div class="sheet-prod">
+      <div class="th${p.img ? ' hasimg' : ''}">${p.img ? `<img src="${p.img}" alt="${p.name}">` : `<em class="mark">${p.mark}</em>`}</div>
+      <div>
+        <h4>${p.name}</h4>
+        <p>${p.desc}</p>
+      </div>
+      <div class="sp free">免费</div>
+    </div>
+    <div class="free-note">
+      <b>这一项不收钱 🐰</b>
+      <span>购买后如有不懂，直接找客服就行，远程一对一帮你指导安装，一直教到能用为止。</span>
+      <ul>
+        <li>iOS、安卓、iPad 都支持</li>
+        <li>有任何问题客服都能解决，会非常耐心地一步一步教你</li>
+        <li>证书激活之前都能退款，钱不会白花</li>
+      </ul>
+    </div>
+    <button class="btn-main" id="freeKefu">联系客服 · 免费指导</button>
+    <button class="ghost" id="freeBack">先去看看别的</button>
+    <div class="tiny-note">客服不收取任何指导费 · 也不会索要你的账号密码</div>
+  `;
+  $('#freeKefu').onclick = () => sheetKefu();
+  $('#freeBack').onclick = closeSheet;
+  openSheet(false);
+}
+
+/* 下单：果冻进度（27-progress-jelly）→ 微信扫码收款 */
+function genOrderNo(){
+  return 'XY' + new Date().toISOString().slice(2, 10).replace(/-/g, '') +
+         String(Math.floor(Math.random() * 9000) + 1000);
+}
+
+function bindCopy(no, btn){
+  btn.onclick = async () => {
+    try { await navigator.clipboard.writeText(no); toast('订单号已复制'); }
+    catch { toast('长按订单号复制'); }
+  };
+}
+
+function runPay(phone){
+  state.phone = phone;
+  const p = state.product, pay = PAYS.find(x => x.k === state.pay);
+  body.innerHTML = `
+    <div class="progress-box">
+      <div class="jbar" id="jbar">
+        <div class="fill" id="fill"><span class="pct" id="pct">0%</span></div>
+      </div>
+      <div class="progress-tip">正在生成订单<span class="loading-dots"><i></i><i></i><i></i></span></div>
+      <div class="tiny-note">${p.name} · ${pay.name}</div>
+    </div>`;
+  const fill = $('#fill'), pct = $('#pct'), bar = $('#jbar');
+  requestAnimationFrame(() => { fill.style.width = '100%'; });
+
+  const t0 = performance.now();
+  (function tick(){
+    const t = clamp((performance.now() - t0) / 1550);
+    const e = 1 - Math.pow(1 - t, 3);
+    pct.textContent = Math.round(e * 100) + '%';
+    if (t < 1) requestAnimationFrame(tick);
+    else splashDrops(bar);
+  })();
+
+  setTimeout(() => {
+    const rec = {
+      orderNo: genOrderNo(), phone, pay: pay.name, name: p.name,
+      price: p.price, mark: p.mark, time: Date.now(), status: '待付款'
+    };
+    saveOrder(rec);
+    if (pay.k === 'ali') renderAli(rec);
+    else renderQr(rec);
+  }, 1450);
+}
+
+function splashDrops(bar){
+  if (REDUCE) return;
+  for (let i = 0; i < 5; i++){
+    const d = document.createElement('i');
+    d.className = 'drop';
+    d.style.left = 'calc(100% - 6px)';
+    d.style.top = '10px';
+    bar.appendChild(d);
+    const ang = (-Math.PI * .45) + (i / 4) * Math.PI * .9;
+    const dist = 34 + Math.random() * 26;
+    d.animate([
+      { transform:'translate(0,0) scale(1)', opacity:.95 },
+      { transform:`translate(${Math.cos(ang) * dist}px,${Math.sin(ang) * dist + 22}px) scale(.3)`, opacity:0 }
+    ], { duration: 620, easing:'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => d.remove();
+  }
+}
+
+/* 微信扫码收款面板 */
+function renderQr(rec){
+  sheet.classList.add('tall');
+  const p = state.product;
+  const amt = p.price.toFixed(p.price % 1 ? 1 : 0);
+  body.innerHTML = `
+    <div class="qr-panel">
+      <h3 class="qr-title">微信扫码付款</h3>
+      <p class="qr-sub">长按二维码保存，微信「扫一扫 → 相册」识别</p>
+      <div class="qr-card" id="qrCard"><img src="${WX_QR}" alt="微信收款码"></div>
+      <div class="qr-amount">应付 <b>¥${amt}</b> · ${p.name}</div>
+      <div class="order-no"><span>${rec.orderNo}</span><button class="copy" id="copyBtn">复制</button></div>
+      <button class="btn-main" id="paidDone">我已付款 · 联系客服</button>
+      <button class="ghost" id="retry">换个支付方式</button>
+      <div class="tiny-note">付完把订单号发给客服，3 分钟内发卡<br>连付款截图一起发，发得更快</div>
+    </div>`;
+  bindCopy(rec.orderNo, $('#copyBtn'));
+  $('#paidDone').onclick = () => {
+    const o2 = Object.assign({}, rec, { status: '已付款 · 待发卡' });
+    saveOrder(o2);
+    sheetKefu(rec.orderNo);
+  };
+  $('#retry').onclick = () => sheetBuy(state.product);
+  $('#qrCard').onclick = () => zoomImage(WX_QR, '微信收款码');
+}
+
+/* 支付宝收款：跳转 qr.alipay.com 收款链接 */
+function renderAli(rec){
+  sheet.classList.add('tall');
+  const p = state.product;
+  const amt = p.price.toFixed(p.price % 1 ? 1 : 0);
+  body.innerHTML = `
+    <div class="qr-panel">
+      <h3 class="qr-title">支付宝付款</h3>
+      <p class="qr-sub">点下面的蓝色按钮会直接拉起支付宝</p>
+      <div class="ali-badge"><span>支</span></div>
+      <div class="qr-amount">应付 <b>¥${amt}</b> · ${p.name}</div>
+      <div class="order-no"><span>${rec.orderNo}</span><button class="copy" id="copyBtn">复制</button></div>
+      <a class="btn-main ali" href="${ALI_PAY}" target="_blank" rel="noopener">打开支付宝付款</a>
+      <button class="ghost" id="aliCopy">复制付款链接</button>
+      <button class="btn-main" id="paidDone">我已付款 · 联系客服</button>
+      <div class="tiny-note">付完把订单号发给客服，3 分钟内发卡<br>连付款截图一起发，发得更快</div>
+    </div>`;
+  bindCopy(rec.orderNo, $('#copyBtn'));
+  $('#aliCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(ALI_PAY); toast('付款链接已复制'); }
+    catch { toast('长按链接复制'); }
+  };
+  $('#paidDone').onclick = () => {
+    const o2 = Object.assign({}, rec, { status: '已付款 · 待发卡' });
+    saveOrder(o2);
+    sheetKefu(rec.orderNo);
+  };
+}
+
+/* 本地订单存档（查询/退款用） */
+function saveOrder(rec){
+  try{
+    const arr = JSON.parse(localStorage.getItem('xy_orders') || '[]');
+    arr.unshift(rec);
+    localStorage.setItem('xy_orders', JSON.stringify(arr.slice(0, 20)));
+  }catch(e){}
+}
+function getOrders(){
+  try { return JSON.parse(localStorage.getItem('xy_orders') || '[]'); } catch(e){ return []; }
+}
+
+/* ===== 买家评价（下列为演示文案，上线前请替换成真实买家原话） ===== */
+const SHOP_STATS = { good: 93, total: 1024, bad: 4 };
+const REVIEWS = [
+  { id:1, name:'y***8', stars:5, sku:'iOS 设备', time:'2天前', likes:268, liked:false,
+    text:'昨天下午下的单，本来以为要等一会，结果十分钟不到就发过来了。客服还问了我系统版本，怕我装不上，挺细的。',
+    replies:[{ name:'店主', text:'谢谢支持～装的时候卡住随时喊我，晚上也在的。', likes:12, liked:false }] },
+  { id:2, name:'小**', stars:5, sku:'安卓设备', time:'5天前', likes:156, liked:false,
+    text:'第二次买了，上一个手机摔坏了换新机又来这家。发货是真快，晚上十二点发消息也回我。',
+    replies:[] },
+  { id:3, name:'阿**', stars:5, sku:'iPad 设备', time:'1周前', likes:312, liked:false,
+    text:'平板一直没找到合适的，问了好几家都说没有。这家说可以，装上去确实能用，客服还一步步教我点哪里。',
+    replies:[{ name:'店主', text:'平板挑系统版本，你这台刚好能上，用着顺利就好。', likes:9, liked:false }] },
+  { id:4, name:'阿**', stars:5, sku:'iOS 设备', time:'4天前', likes:210, liked:false,
+    text:'主题挺好看的，图标和壁纸都换了，朋友还问我在哪弄的。',
+    replies:[{ name:'y***8', text:'确实用了好久，一直都是在他们家买的，换手机也回来找他们。', likes:15, liked:false }] },
+  { id:5, name:'木**', stars:4, sku:'iOS 设备', time:'1周前', likes:88, liked:false,
+    text:'东西没问题，就是我自己手笨弄了半天。客服开语音教我弄好的，态度不错，回复稍微慢一点。',
+    replies:[] },
+  { id:6, name:'陈**', stars:3, sku:'iPad 设备', time:'2周前', likes:6, liked:false,
+    text:'能用，但是我这台老平板有点卡。客服说是系统版本的事，帮我调了一下好一些。',
+    replies:[] },
+  { id:7, name:'z***2', stars:2, sku:'安卓设备', time:'3天前', likes:12, liked:false,
+    text:'等了一个多小时才回我，说是在忙。东西最后是给了，但急用的时候真挺急人的。',
+    replies:[{ name:'店主', text:'那天晚上单子太多回慢了，抱歉。下次急用提前跟我说一声，我优先给你处理。', likes:3, liked:false }] },
+  { id:8, name:'不**', stars:1, sku:'iOS 设备', time:'6天前', likes:20, liked:false,
+    text:'买错设备了，我要的是 iPad 的。退款给退了，就是来回解释了好几遍，有点麻烦。',
+    replies:[] }
+];
+let rvFilter = 'all', rvReplyOpen = 0;
+
+function starsOf(n){ return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
+
+function openReviews(){
+  state.mode = 'reviews';
+  body.innerHTML = `
+    <div class="rv-head">
+      <div class="rv-sum">
+        <div class="big">${SHOP_STATS.good}%</div>
+        <div class="meta"><b>好评率</b><span>共 ${SHOP_STATS.total.toLocaleString()} 条评价 · 这里只展示最近一部分</span></div>
+      </div>
+      <div class="rv-filters" id="rvFilters">
+        <button data-f="all" class="${rvFilter === 'all' ? 'on' : ''}">全部</button>
+        <button data-f="good" class="${rvFilter === 'good' ? 'on' : ''}">好评</button>
+        <button data-f="mid" class="${rvFilter === 'mid' ? 'on' : ''}">中评</button>
+        <button data-f="bad" class="${rvFilter === 'bad' ? 'on' : ''}">差评</button>
+      </div>
+    </div>
+    <div id="rvList"></div>
+    <div class="rv-bar">
+      <button class="bad" id="rvBad">一键写差评</button>
+      <button class="good" id="rvGood">写评价</button>
+    </div>`;
+  sheet.classList.add('tall');
+  renderList();
+  $('#rvFilters').onclick = e => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    rvFilter = b.dataset.f; rvReplyOpen = 0;
+    $$('#rvFilters button').forEach(x => x.classList.toggle('on', x.dataset.f === rvFilter));
+    renderList(false);
+  };
+  $('#rvGood').onclick = () => openCompose(5);
+  $('#rvBad').onclick = () => openCompose(1);
+  openSheet(true);
+}
+
+function renderList(toTop){
+  const list = REVIEWS.filter(r =>
+    rvFilter === 'all' ? true :
+    rvFilter === 'good' ? r.stars >= 4 :
+    rvFilter === 'mid' ? r.stars === 3 : r.stars <= 2);
+  $('#rvList').innerHTML = list.length ? list.map(r => `
+    <div class="rv" data-id="${r.id}">
+      <div class="rv-top">
+        <div class="av">${r.name.slice(0, 1)}</div>
+        <div class="rv-nm"><b>${r.name}</b>
+          <i class="stars">${starsOf(r.stars)}<span class="rv-time">${r.time}</span></i>
+        </div>
+      </div>
+      <p class="rv-text">${r.text}</p>
+      <span class="rv-sku">${r.sku}</span>
+      <div class="rv-acts">
+        <button class="lk${r.liked ? ' on' : ''}" data-act="like">${r.liked ? '♥' : '♡'} ${r.likes}</button>
+        <button data-act="reply">回复${r.replies.length ? ' · ' + r.replies.length : ''}</button>
+      </div>
+      ${r.replies.length ? `<div class="rv-reps">${r.replies.map((p, i) => `
+        <div class="rep"><b>${p.name}</b>：${p.text}<button class="rep-lk${p.liked ? ' on' : ''}" data-act="rlike" data-ri="${i}">${p.liked ? '♥' : '♡'} ${p.likes}</button></div>`).join('')}</div>` : ''}
+      ${rvReplyOpen === r.id ? `<div class="rp-box"><input placeholder="回复这位买家…" data-rid="${r.id}"><button data-act="send" data-rid="${r.id}">发送</button></div>` : ''}
+    </div>`).join('')
+    : `<div class="tiny-note" style="margin:24px 0">这个分类下还没有评价</div>`;
+
+  const nodes = $$('#rvList .rv');
+  nodes.forEach(n => {
+    n.onclick = e => {
+      const btn = e.target.closest('[data-act]');
+      const id = Number(n.dataset.id);
+      const r = REVIEWS.find(x => x.id === id);
+      if (!r) return;
+      if (!btn) return;
+      const act = btn.dataset.act;
+      if (act === 'like'){
+        r.liked = !r.liked; r.likes += r.liked ? 1 : -1;
+        renderList(false);
+      } else if (act === 'reply'){
+        rvReplyOpen = (rvReplyOpen === id) ? 0 : id;
+        renderList(false);
+        if (rvReplyOpen){ const inp = $(`#rvList input[data-rid="${id}"]`); if (inp) inp.focus(); }
+      } else if (act === 'rlike'){
+        const p = r.replies[Number(btn.dataset.ri)];
+        if (p){ p.liked = !p.liked; p.likes += p.liked ? 1 : -1; renderList(false); }
+      } else if (act === 'send'){
+        const inp = $(`#rvList input[data-rid="${id}"]`);
+        const v = (inp && inp.value || '').trim();
+        if (!v){ toast('先写点内容再发'); return; }
+        r.replies.push({ name:'我', text:v, likes:0, liked:false });
+        rvReplyOpen = 0;
+        renderList(false);
+        toast('回复成功');
+      }
+    };
+  });
+
+  // 回车发送
+  $$('#rvList .rp-box input').forEach(inp => {
+    inp.onkeydown = e => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const b = $(`#rvList button[data-act="send"][data-rid="${inp.dataset.rid}"]`);
+      if (b) b.click();
+    };
+  });
+
+  if (toTop === undefined) body.scrollTop = 0;
+}
+
+function openCompose(stars){
+  let cur = stars;
+  const draw = () => [1,2,3,4,5].map(i => `<span data-s="${i}" class="${i <= cur ? 'on' : ''}">★</span>`).join('');
+  body.innerHTML = `
+    <div class="rv-compose">
+      <h3>写评价</h3>
+      <p class="sub">说说实际用下来的感受，给后面的人一个参考</p>
+      <div class="field-label" style="margin-top:6px"><i></i>打几颗星</div>
+      <div class="pick" id="pick">${draw()}</div>
+      <div class="field-label"><i></i>评价内容</div>
+      <textarea class="jta" id="rvText" placeholder="例如：发货快不快、装的时候顺不顺利、客服回得及不及时"></textarea>
+      <button class="btn-main" id="rvSubmit">立即评价</button>
+      <button class="ghost" id="rvBack">返回评价列表</button>
+    </div>`;
+  const repaint = () => { $('#pick').innerHTML = draw(); };
+  $('#pick').onclick = e => {
+    const sp = e.target.closest('[data-s]'); if (!sp) return;
+    cur = Number(sp.dataset.s); repaint();
+  };
+  $('#rvBack').onclick = () => openReviews();
+  $('#rvSubmit').onclick = () => {
+    const v = ($('#rvText').value || '').trim();
+    if (v.length < 5){ toast('至少写 5 个字哦'); $('#rvText').focus(); return; }
+    REVIEWS.unshift({
+      id: Date.now(), name:'我', stars:cur, sku:'已购买',
+      time:'刚刚', likes:0, liked:false, text:v, replies:[]
+    });
+    rvFilter = 'all'; rvReplyOpen = 0;
+    openReviews();
+    toast('评价成功，谢谢你的反馈');
+  };
+}
+
+/* 客服抽屉（微信群二维码） */
+function sheetKefu(orderNo){
+  state.mode = 'kefu';
+  body.innerHTML = `
+    <div class="kefu">
+      <img class="kcat" src="assets/cat.png" alt="客服小猫">
+      <h3>客服小y在线中</h3>
+      <p>工作日 10:00–24:00 · 通常 1 分钟内回复</p>
+      ${orderNo ? `<div class="order-no" style="margin:6px 0 10px"><span>${orderNo}</span></div>` : ''}
+      <div class="qr-mini" id="kefuQr"><img src="assets/group-qr.png" alt="客服群二维码"></div>
+      <div class="qr-mini-tip">点二维码可放大 · 长按保存后微信扫描进群</div>
+      <div class="kefu-row" style="margin-top:14px">
+        <div><b>进群后发订单号</b><span>客服按顺序发卡，急单群里喊一声</span></div>
+      </div>
+      <div class="tiny-note">客服不会索要你的支付密码、验证码<br>只认订单号，别把钱转给任何人</div>
+    </div>`;
+  $('#kefuQr').onclick = () => zoomImage('assets/group-qr.png', '客服群二维码');
+  openSheet(false);
+}
+
+/* 退款抽屉 */
+function sheetRefund(){
+  state.mode = 'refund';
+  const orders = getOrders();
+  body.innerHTML = `
+    <div class="field-label"><i></i>申请退款</div>
+    <div class="input-wrap" id="ow">
+      <input id="orderno" placeholder="订单号（XY 开头，可留空由客服查）" value="${orders[0] ? orders[0].orderNo : ''}">
+    </div>
+    <div class="field-label"><i></i>退款原因</div>
+    <div class="pays" id="reasons" style="grid-template-columns:1fr 1fr">
+      <button class="pay on" data-r="没收到卡密">没收到卡密</button>
+      <button class="pay" data-r="卡密失效">卡密失效</button>
+      <button class="pay" data-r="买错了">买错了</button>
+      <button class="pay" data-r="其他问题">其他问题</button>
+    </div>
+    <div class="field-label"><i></i>补充说明（选填）</div>
+    <textarea class="jta" id="remark" placeholder="简单描述一下遇到的问题，客服会更快处理"></textarea>
+    <button class="btn-main" id="refundGo">提交退款申请</button>
+    <div class="tiny-note">提交后 7 个工作日内原路退回<br>已发卡且已使用的卡密不支持退款</div>`;
+  let reason = '没收到卡密';
+  $('#reasons').addEventListener('click', e => {
+    const b = e.target.closest('[data-r]'); if (!b) return;
+    $$('#reasons .pay').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); reason = b.dataset.r;
+  });
+  $('#refundGo').onclick = () => {
+    const no = $('#orderno').value.trim();
+    if (!no){ $('#ow').classList.add('err'); toast('填一下订单号哦'); return; }
+    body.innerHTML = `
+      <div class="success">
+        <svg class="paw-big" viewBox="0 0 24 24" aria-hidden="true">
+          <ellipse cx="12" cy="15.6" rx="5" ry="4.2" fill="currentColor"/>
+          <ellipse cx="5.6" cy="10.2" rx="2.1" ry="2.6" fill="currentColor" transform="rotate(-18 5.6 10.2)"/>
+          <ellipse cx="9.7" cy="7.6" rx="2" ry="2.5" fill="currentColor"/>
+          <ellipse cx="14.3" cy="7.6" rx="2" ry="2.5" fill="currentColor"/>
+          <ellipse cx="18.4" cy="10.2" rx="2.1" ry="2.6" fill="currentColor" transform="rotate(18 18.4 10.2)"/>
+        </svg>
+        <h3>退款申请已提交</h3>
+        <p>订单号 ${no}<br>原因：${reason}<br>7 个工作日内原路退回</p>
+        <button class="btn-main" id="againBtn">好的</button>
+      </div>`;
+    $('#againBtn').onclick = closeSheet;
+  };
+  openSheet();
+}
+
+/* 订单查询抽屉 */
+function sheetQuery(){
+  state.mode = 'query';
+  const orders = getOrders();
+  body.innerHTML = `
+    <div class="field-label"><i></i>查询订单</div>
+    <div class="input-wrap" id="qw">
+      <input id="qno" placeholder="输入订单号或 11 位手机号">
+    </div>
+    <button class="btn-main" id="qGo">立即查询</button>
+    <div id="qList"></div>
+    <div class="kefu-row" style="margin-top:14px">
+      <div><b>查不到？找小y人工查</b><span>把手机号或支付截图发客服</span></div>
+      <button id="qKefu">找客服</button>
+    </div>`;
+  const render = list => {
+    $('#qList').innerHTML = list.length ? `
+      <div class="field-label" style="margin-top:16px"><i></i>最近订单</div>
+      ${list.map(o => `
+        <div class="kefu-row" style="margin-top:8px">
+          <div><b>${o.name} · ¥${o.price}</b><span>${o.orderNo} · ${o.pay}</span></div>
+          <button data-no="${o.orderNo}" class="qview">详情</button>
+        </div>`).join('')}`
+      : `<div class="tiny-note" style="margin-top:16px">本机还没有下单记录<br>下单后会自动记录在这里</div>`;
+    $$('.qview').forEach(b => b.onclick = () => sheetOrderDetail(b.dataset.no));
+  };
+  render(orders);
+  $('#qKefu').onclick = () => sheetKefu();
+  $('#qGo').onclick = () => {
+    const v = $('#qno').value.trim();
+    if (!v){ toast('先输入订单号或手机号'); return; }
+    const list = orders.filter(o => o.orderNo.includes(v.toUpperCase()) || o.phone === v);
+    if (!list.length){ toast('没查到这个订单，找客服人工查'); }
+    render(list.length ? list : orders);
+  };
+  openSheet();
+}
+
+function sheetOrderDetail(no){
+  const o = getOrders().find(x => x.orderNo === no);
+  if (!o) return;
+  body.innerHTML = `
+    <div class="field-label"><i></i>订单详情</div>
+    <div class="kefu-row"><div><b>${o.name}</b><span>${o.desc || ''}</span></div><div style="font-weight:900;color:#E4286F">¥${o.price}</div></div>
+    <div class="kefu-row"><div><b>订单号</b><span>${o.orderNo}</span></div></div>
+    <div class="kefu-row"><div><b>手机号</b><span>${o.phone}</span></div></div>
+    <div class="kefu-row"><div><b>支付方式</b><span>${o.pay}</span></div></div>
+    <div class="kefu-row"><div><b>状态</b><span>已下单 · 等待发卡</span></div><button data-no="${o.orderNo}" id="dKefu">找客服发卡</button></div>`;
+  $('#dKefu').onclick = () => sheetKefu(o.orderNo);
+  body.scrollTop = 0;
+}
+
+/* ---------- 事件绑定 ---------- */
+$('#grid').addEventListener('click', e => {
+  const btn = e.target.closest('.buy');
+  const card = e.target.closest('.card');
+  if (!card) return;
+  const p = PRODUCTS.find(x => x.id === (btn ? btn.dataset.id : card.dataset.id));
+  if (!p) return;
+  if (p.price === 0) sheetFree(p); else sheetBuy(p);
+});
+$('#grid').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const card = e.target.closest('.card');
+  if (!card) return;
+  e.preventDefault();
+  const p = PRODUCTS.find(x => x.id === card.dataset.id);
+  if (!p) return;
+  if (p.price === 0) sheetFree(p); else sheetBuy(p);
+});
+
+$('#openReviews').onclick = openReviews;
+$('#sheetClose').onclick = closeSheet;
+mask.onclick = closeSheet;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet(); });
+
+$('#dock').addEventListener('click', e => {
+  const b = e.target.closest('.dock-btn'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'kefu') sheetKefu();
+  else if (act === 'refund') sheetRefund();
+  else if (act === 'query') sheetQuery();
+  else if (act === 'reviews') openReviews();
+  else if (act === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* 抽屉下拉关闭（弹簧回位） */
+(function grabDrag(){
+  const grab = $('#grab');
+  let y0 = 0, dy = 0, dragging = false;
+  grab.addEventListener('pointerdown', e => {
+    dragging = true; y0 = e.clientY; dy = 0;
+    sheet.style.transition = 'none';
+    grab.setPointerCapture(e.pointerId);
+  });
+  grab.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    dy = Math.max(0, e.clientY - y0);
+    sheet.style.transform = `translate(-50%,${dy}px)`;
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    sheet.style.transition = '';
+    if (dy > 110) { sheet.style.transform = 'translate(-50%,102%)'; setTimeout(closeSheet, 260); }
+    else sheet.style.transform = '';
+  };
+  grab.addEventListener('pointerup', end);
+  grab.addEventListener('pointercancel', end);
+})();
+
+/* ---------- 启动 ---------- */
+renderCards();
+initPetals();
+initSplash();
+$$('.card').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
