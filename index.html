@@ -573,7 +573,7 @@ textarea.jta:focus{border-color:#FF8DBB;box-shadow:0 0 0 4px rgba(255,141,187,.1
 .pick span{font-size:28px;line-height:1;color:#EAD8E1;cursor:pointer;transition:transform .3s var(--spring)}
 .pick span.on{color:#FFB02E}
 .pick span:active{transform:scale(.85)}
-/* 客服群二维码 */
+/* 客服二维码 */
 .qr-mini{margin:6px auto 0;padding:9px;background:#fff;border:1px solid #FFE3EE;border-radius:18px;box-shadow:0 10px 24px rgba(226,86,140,.14);display:inline-block;cursor:zoom-in}
 .qr-mini img{display:block;width:196px;height:auto;border-radius:10px}
 .qr-mini-tip{font-size:10.5px;color:#BF98A9;margin-top:8px}
@@ -1325,7 +1325,7 @@ function openCompose(stars){
   };
 }
 
-/* 客服抽屉（微信群二维码） */
+/* 客服抽屉（客服二维码） */
 function sheetKefu(orderNo){
   state.mode = 'kefu';
   body.innerHTML = `
@@ -1334,14 +1334,14 @@ function sheetKefu(orderNo){
       <h3>客服小y在线中</h3>
       <p>工作日 10:00–24:00 · 通常 1 分钟内回复</p>
       ${orderNo ? `<div class="order-no" style="margin:6px 0 10px"><span>${orderNo}</span></div>` : ''}
-      <div class="qr-mini" id="kefuQr"><img src="assets/group-qr.webp" width="545" height="620" alt="客服群二维码" loading="lazy" decoding="async"></div>
-      <div class="qr-mini-tip">点二维码可放大 · 长按保存后微信扫描进群</div>
+      <div class="qr-mini" id="kefuQr"><img src="assets/group-qr.webp" width="640" height="640" alt="客服二维码" loading="lazy" decoding="async"></div>
+      <div class="qr-mini-tip">点二维码可放大 · 长按保存后用微信扫码添加</div>
       <div class="kefu-row" style="margin-top:14px">
-        <div><b>进群后发订单号</b><span>客服按顺序发卡，急单群里喊一声</span></div>
+        <div><b>加上后发订单号</b><span>客服按顺序发卡，急单直接发消息</span></div>
       </div>
       <div class="tiny-note">客服不会索要你的支付密码、验证码<br>只认订单号，别把钱转给任何人</div>
     </div>`;
-  $('#kefuQr').onclick = () => zoomImage('assets/group-qr.webp', '客服群二维码');
+  $('#kefuQr').onclick = () => zoomImage('assets/group-qr.webp', '客服二维码');
   openSheet(false);
 }
 
